@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invoice Extractor</title>
+<style>
+  :root { --bg:#f5f6f8; --panel:#fff; --fg:#17202a; --muted:#5d6b78; --line:#dde2e8; --accent:#1d6b5a; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#10161b; --panel:#182129; --fg:#e5ebf0; --muted:#98a6b3; --line:#2a3641; --accent:#4cc3a3; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width:1100px; margin:0 auto; padding:28px 16px 48px; }
+  h1 { margin:0 0 4px; font-size:26px; }
+  p.lead { margin:0 0 18px; color:var(--muted); }
+  .grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; }
+  @media (max-width: 800px) { .grid { grid-template-columns:minmax(0,1fr); } }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px; display:grid; gap:10px; min-width:0; }
+  input[type=password] { font:inherit; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--fg); }
+  textarea { width:100%; min-height:320px; font:13px/1.45 ui-monospace, Menlo, monospace; padding:10px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--fg); resize:vertical; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  button, label.btn { font:inherit; padding:8px 14px; border-radius:8px; border:1px solid var(--line); background:var(--panel); color:var(--fg); cursor:pointer; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  label.btn:focus-within { outline:2px solid var(--accent); outline-offset:2px; }
+  pre { margin:0; white-space:pre-wrap; overflow-wrap:anywhere; font:13px/1.45 ui-monospace, Menlo, monospace; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:10px; min-height:320px; }
+  .meta { font-size:13px; color:var(--muted); }
+  .err { color:#c0392b; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Invoice Extractor</h1>
+  <p class="lead">Paste an invoice, receipt or billing email, or upload a PDF. You get back clean JSON ready for a spreadsheet or accounting system. <a href="/docs">API docs</a></p>
+  <div class="grid">
+    <section class="panel">
+      <label for="text"><strong>Invoice text</strong></label>
+      <textarea id="text">North Shore Heating &amp; Cooling Ltd.
+455 Tranquille Rd, Kamloops, BC V2B 3H2
+
+Invoice #: NS-20481
+Invoice Date: 2026-11-14
+Due Date: 2026-12-14
+
+Description                     Qty    Unit Price    Amount
+Furnace annual service            1      189.00      189.00
+Replacement filter (MERV 13)      2       34.50       69.00
+
+Subtotal: $258.00
+GST (5%): $12.90
+PST (7%): $18.06
+Total Due: $288.96 CAD</textarea>
+      <div class="row">
+        <button class="primary" id="go" type="button">Extract</button>
+        <input id="apikey" type="password" placeholder="API key" aria-label="API key" autocomplete="off" hidden>
+        <label class="btn">Upload PDF or .txt<input id="file" class="sr-only" type="file" accept=".pdf,.txt"></label>
+      </div>
+    </section>
+    <section class="panel">
+      <strong>Result</strong>
+      <div class="meta" id="meta">Engine: checking…</div>
+      <pre id="out">Press Extract.</pre>
+    </section>
+  </div>
+</main>
+<script>
+const out = document.getElementById("out"), meta = document.getElementById("meta");
+const keyInput = document.getElementById("apikey");
+const authHeaders = () => keyInput.value ? { "X-API-Key": keyInput.value } : {};
+fetch("/health").then(r => r.json()).then(h => {
+  meta.textContent = "Engine: " + h.engine;
+  keyInput.hidden = !h.auth_required;
+}).catch(() => {});
+async function show(request) {
+  out.className = "";
+  out.textContent = "Working…";
+  let res;
+  try { res = await request; } catch { return fail("Could not reach the server."); }
+  let body = null;
+  try { body = await res.json(); } catch { /* non-JSON error page */ }
+  if (!res.ok || !body) return fail(body && typeof body.detail === "string" ? body.detail : `Request failed (${res.status} ${res.statusText}).`);
+  meta.textContent = "Engine: " + body.engine + (body.warnings.length ? " · " + body.warnings.join(" ") : "");
+  out.textContent = JSON.stringify(body.invoice, null, 2);
+}
+function fail(message) { out.className = "err"; out.textContent = message; }
+document.getElementById("go").onclick = () => show(fetch("/extract", {
+  method: "POST", headers: { "Content-Type": "application/json", ...authHeaders() },
+  body: JSON.stringify({ text: document.getElementById("text").value }) }));
+document.getElementById("file").onchange = async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  const fd = new FormData(); fd.append("file", f);
+  await show(fetch("/extract/file", { method: "POST", headers: authHeaders(), body: fd }));
+  e.target.value = "";
+};
+</script>
+</body>
+</html>

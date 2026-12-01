@@ -1,0 +1,10 @@
+services:
+  api:
+    build: .
+    ports:
+      # Local-only by default. Set API_KEY in .env before exposing it publicly.
+      - "127.0.0.1:8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    restart: unless-stopped

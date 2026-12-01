@@ -1,0 +1,21 @@
+North Shore Heating & Cooling Ltd.
+455 Tranquille Rd, Kamloops, BC V2B 3H2
+
+INVOICE
+
+Invoice #: NS-20481
+Invoice Date: 2026-11-14
+Due Date: 2026-12-14
+Bill To: Riverside Dental Clinic
+
+Description                     Qty    Unit Price    Amount
+Furnace annual service            1      189.00      189.00
+Replacement filter (MERV 13)      2       34.50       69.00
+Thermostat install (labour)       1      120.00      120.00
+
+Subtotal: $378.00
+GST (5%): $18.90
+PST (7%): $26.46
+Total Due: $423.36 CAD
+
+Thank you for your business!
