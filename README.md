@@ -1,6 +1,10 @@
 # Invoice Extractor
 
+[![License: MIT](https://img.shields.io/github/license/alexandernoahsky/invoice-extractor)](LICENSE) ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white) ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white) ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
+
 A small, production-style API that turns invoices, receipts and billing emails into clean, structured JSON for spreadsheets, bookkeeping tools or accounting software.
+
+![An invoice on the left and the extracted JSON on the right](docs/images/web-page.png)
 
 - **Two engines:**
   - **AI:** uses a large language model with schema-validated structured output. It handles messy emails, odd layouts and scanned PDFs.
@@ -55,6 +59,8 @@ With the AI engine, unstructured input such as `samples/messy-email.txt` (a casu
 
 ## API
 
+![Interactive API docs](docs/images/api-docs.png)
+
 | Method | Path | Body | Returns |
 |---|---|---|---|
 | `POST` | `/extract` | `{"text": "..."}` (max 1,000,000 characters) | `ExtractResponse` |
@@ -108,3 +114,7 @@ app/
 tests/         pytest suite (both engines, limits, auth, hostile input)
 samples/       Example invoices
 ```
+
+## License
+
+MIT. See [LICENSE](LICENSE).
